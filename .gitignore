@@ -1,3 +1,5 @@
 ./infra/secret_files/shared_key.pub
 *.pub
 .DS_Store
+ansible/vault.pass
+ansible/inventories/local/group_vars/local.yml

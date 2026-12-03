@@ -14,5 +14,3 @@ dev_packages_redhat:
   - gcc
   - gcc-c++
   - make
-  - nodejs
-  - npm

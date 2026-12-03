@@ -1,10 +1,26 @@
 ---
+- name: Get installed kubectl version
+  ansible.builtin.command: /usr/local/bin/kubectl version --client
+  register: k8s_kubectl_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: Install kubectl {{ kubectl_version }}
   ansible.builtin.get_url:
     url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
     dest: /usr/local/bin/kubectl
     mode: "0755"
     checksum: "sha256:https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl.sha256"
+  when: >-
+    ('Client Version: ' ~ kubectl_version) not in (k8s_kubectl_installed.stdout_lines | default([]))
+
+- name: Get installed kind version
+  ansible.builtin.command: /usr/local/bin/kind version
+  register: k8s_kind_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
 
 - name: Install kind {{ kind_version }}
   ansible.builtin.get_url:
@@ -12,6 +28,7 @@
     dest: /usr/local/bin/kind
     mode: "0755"
     checksum: "sha256:https://github.com/kubernetes-sigs/kind/releases/download/{{ kind_version }}/kind-linux-amd64.sha256sum"
+  when: ('kind ' ~ kind_version ~ ' ') not in (k8s_kind_installed.stdout | default(''))
 
 - name: Tune inotify limits for kind multi-node clusters
   ansible.posix.sysctl:

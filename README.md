@@ -118,4 +118,4 @@ Ansible supports both **Fedora (`RedHat` / DNF5 + RPM Fusion + COPR)** and **Ubu
    ```
 
 3. **Bumping Pinned Versions:**
-   Pinned versions (`anki_version`, `kubectl_version`, `kind_version`, `node_exporter_version`, `nodejs_major`) live in [`ansible/inventories/local/group_vars/all.yml`](ansible/inventories/local/group_vars/all.yml).
+   Pinned versions (`anki_version`, `kubectl_version`, `kind_version`, `node_exporter_version`) live in [`ansible/inventories/local/group_vars/all.yml`](ansible/inventories/local/group_vars/all.yml).

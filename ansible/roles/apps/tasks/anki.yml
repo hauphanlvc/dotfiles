@@ -25,19 +25,32 @@
 - name: Install Anki {{ anki_version }}
   when: ('Anki ' ~ anki_version) not in (anki_installed.stdout_lines | default([]))
   block:
+    - name: Clean up previous Anki installer directory
+      ansible.builtin.file:
+        path: /tmp/anki-installer
+        state: absent
+
+    - name: Create Anki installer directory
+      ansible.builtin.file:
+        path: /tmp/anki-installer
+        state: directory
+        mode: '0755'
+
     - name: Download and extract Anki
       ansible.builtin.unarchive:
         src: "https://github.com/ankitects/anki/releases/download/{{ anki_version }}/anki-{{ anki_version }}-linux-x86_64.tar.zst"
-        dest: /tmp
+        dest: /tmp/anki-installer
         remote_src: true
+        extra_opts:
+          - --strip-components=1
 
     - name: Run Anki installer
       ansible.builtin.command:
         cmd: ./install.sh
-        chdir: /tmp/anki-linux/
+        chdir: /tmp/anki-installer
       changed_when: true
 
     - name: Clean up Anki installer
       ansible.builtin.file:
-        path: /tmp/anki-linux
+        path: /tmp/anki-installer
         state: absent

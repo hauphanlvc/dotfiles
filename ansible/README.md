@@ -17,7 +17,7 @@ roles/<role>/{tasks,defaults,meta,handlers,templates,files}
 |---|---|
 | `common` | base CLI tools, `libimobiledevice-utils`, RPM Fusion + `intel-media-driver` (Fedora) |
 | `dns` | system-wide Cloudflare `1.1.1.1` IPv4 DNS-over-TLS via `systemd-resolved` + NetworkManager `dns=none` (revert via `-e dns_state=absent`) |
-| `dev` | `ripgrep`, `fd`, `fzf`, `ansible-lint`, compilers, `nodejs` |
+| `dev` | `ripgrep`, `fd`, `fzf`, `ansible-lint`, compilers |
 | `neovim` | latest Neovim tarball in `/opt` |
 | `desktop` | `libreoffice`, `vlc`, `gimp`, `fcitx5` + Bamboo, `tlp` + `tlp-pd` (removes `tuned-ppd`/`power-profiles-daemon`), Source Code Pro & Hack Nerd Font Mono |
 | `audio` | `pipewire` + `wireplumber` + xdg portals (dependency of `niri`) |
