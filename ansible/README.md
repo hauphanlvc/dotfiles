@@ -2,10 +2,11 @@
 Follows the Ansible "sample setup" layout, supporting both **Fedora** (`RedHat` / DNF5 + RPM Fusion + COPR) and **Ubuntu** (`Debian` / APT):
 
 ```text
-ansible.cfg                      # inventory + roles_path
+ansible.cfg                      # inventory + roles_path + vault_password_file
+vault.pass                       # gitignored vault passphrase (local only)
 requirements.yml                 # collections (community.general, ansible.posix)
 inventories/local/hosts.ini      # localhost
-inventories/local/group_vars/    # all.yml: target_user + pinned versions
+inventories/local/group_vars/    # all.yml (user + pinned versions), local.yml (gitignored encrypted sudo pass)
 site.yml                         # imports workstation.yml (monitoring.yml is commented out)
 workstation.yml                  # desktop/dev roles
 monitoring.yml                   # node_exporter (kept as a learning reference)
@@ -42,16 +43,25 @@ ansible-galaxy collection install -r requirements.yml
 ```
 
 ## Usage
-Add `-K` (`--ask-become-pass`) if `sudo` asks for a password on a fresh machine.
+`ansible.cfg` configures `vault_password_file = ./vault.pass`. To run without `-K` (`--ask-become-pass`), create `vault.pass` and an encrypted `local.yml` (both gitignored):
+```bash
+printf '%s\n' 'your-vault-passphrase' > vault.pass
+chmod 600 vault.pass
+ansible-vault create inventories/local/group_vars/local.yml
+# Add: ansible_become_pass: "your-sudo-password"
+```
+
+Run playbooks (add `-K` if `vault.pass` / `local.yml` are not configured):
 ```bash
 ansible-playbook site.yml                     # everything (except opt-in roles like thinkpad)
+ansible-playbook site.yml --tags apps,k8s     # specific roles
 ansible-playbook site.yml --tags docker       # one role
 ansible-playbook site.yml --tags dns          # Cloudflare 1.1.1.1 IPv4 DNS-over-TLS
 ansible-playbook site.yml --tags thinkpad     # ThinkPad-specific hardware tuning
 ansible-playbook site.yml --check --diff      # dry run
 ansible-lint                                  # lint all playbooks/roles
 ```
-Versions to bump live in `inventories/local/group_vars/all.yml`.
+Versions to bump live in `inventories/local/group_vars/all.yml`. Versioned installs (`anki`, `kubectl`, `kind`, `neovim`, `node_exporter`, `obsidian`, `localsend`, `discord`) check installed versions first and skip when already up to date.
 
 ## DNS Notes (`--tags dns`)
 The `dns` role configures `systemd-resolved` with strict DNS-over-TLS (`DNSOverTLS=yes`) to Cloudflare IPv4 (`1.1.1.1`, `1.0.0.1`) and sets NetworkManager `dns=none` so DHCP DNS servers are ignored.
